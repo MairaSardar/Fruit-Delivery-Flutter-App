@@ -1,0 +1,1101 @@
+main 
+
+
+import 'package:flutter/material.dart';
+import 'package:freshfruitdrop_project/splash.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+void main()async {
+  await Supabase.initialize(url: 'https://dvccmuutpnmtbyenanai.supabase.co',
+      anonKey: 'sb_publishable_4aB_FZgzE-WcE2YyXI5ssw_VT6TslWJ');
+  runApp(Routing());
+}
+class Routing extends StatelessWidget {
+  const Routing({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: My_home(),
+    );
+  }
+}
+
+splash
+
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:freshfruitdrop_project/homescreen.dart';
+
+class My_home extends StatefulWidget {
+  const My_home({super.key});
+  @override
+  State<My_home> createState() => _My_homeState();
+}
+class _My_homeState extends State<My_home> {
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    Timer(
+        Duration(seconds: 10),
+            ()=>Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context)=>Fruit_home()))
+    );
+  }
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home:  Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.asset('images/fruits.jpeg',
+                width: 230,
+                height: 160,
+                fit: BoxFit.cover,),
+
+              ),
+              SizedBox(height: 25,),
+              Text('Fresh Fruit Drop',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                  fontFamily: 'font2',
+                ),),
+              SizedBox(height: 15,),
+              Text('Maira Sardar     23_ARID_4661',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.green,
+                  fontFamily: 'font3',
+                ),),
+              SizedBox(height: 220,),
+              CircularProgressIndicator(
+                color: Colors.black,
+              ),
+              SizedBox(height: 25,),
+              Text('“Nature’s Sweetness at Your Doorstep.”',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                  fontFamily: 'font4',
+                ),),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+homescreen
+
+import 'package:flutter/material.dart';
+import 'package:freshfruitdrop_project/loginpage.dart';
+
+class Fruit_home extends StatefulWidget {
+  const Fruit_home({super.key});
+  @override
+  State<Fruit_home> createState() => _Fruit_homeState();
+}
+class _Fruit_homeState extends State<Fruit_home> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.grey[350],
+      body: Center(
+        child: Container(
+          width: 310,
+          height: 660,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.30),
+                blurRadius: 10,
+                spreadRadius: 20,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Image.asset(
+                'images/basket.png',
+                height: 230,
+              ),
+              Text(
+                "Eat Fruits \nEvery Where",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 34,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+              Text(
+                "Make sure you eat fresh \nand seasonal fruits",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  color: Colors.grey[800],
+                ),
+              ),
+              SizedBox(
+                width: 200,
+                height: 55,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (context)=>Loginscreen()));
+                  },
+                  child:Text(
+                    "Get Started",
+                    style: TextStyle(
+                      fontSize: 23,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+signinform
+
+import 'package:flutter/material.dart';
+import 'package:freshfruitdrop_project/mainfruithome.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'loginpage.dart';
+
+class Signupscreen extends StatefulWidget {
+  const Signupscreen({super.key});
+
+  @override
+  State<Signupscreen> createState() => _SignupscreenState();
+}
+class _SignupscreenState extends State<Signupscreen> {
+  final EmailText = TextEditingController();
+  final PasswordText = TextEditingController();
+  final ConfirmPasswordText = TextEditingController();
+  final UsernameText = TextEditingController();
+  bool flag = false;
+  final supabaseobject = Supabase.instance.client;
+  signupFunction() async {
+    if (PasswordText.text != ConfirmPasswordText.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+         SnackBar(
+          content: Text("Passwords do not match!"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    setState(() {
+      flag = true;
+    });
+    try {
+      final result = await supabaseobject.auth.signUp(
+        email: EmailText.text.trim(),
+        password: PasswordText.text.trim(),
+      );
+      if (result.user != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("SignUp Successfully!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => Fruit_Ui(userName: 'Maira',)),
+              (route) => false,
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      setState(() {
+        flag = false;
+      });
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.lightGreen.shade800, Colors.lightGreen.shade300],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Center(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Card(
+                elevation: 12,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                       Icon(
+                        Icons.person_add_alt_1,
+                        size: 80,
+                        color: Colors.green,
+                      ),
+                      SizedBox(height: 10),
+                      Text(
+                        "Create Account",
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(height: 20),
+                      TextField(
+                        controller: UsernameText,
+                        decoration: InputDecoration(
+                          prefixIcon:  Icon(Icons.person),
+                          hintText: "Enter Username",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 15),
+                      TextField(
+                        controller: EmailText,
+                        decoration: InputDecoration(
+                          prefixIcon: Icon(Icons.email),
+                          hintText: "Enter Email",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 15),
+                      TextField(
+                        controller: PasswordText,
+                        obscureText: true,
+                        decoration: InputDecoration(
+                          prefixIcon: Icon(Icons.lock),
+                          hintText: "Enter Password",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 15),
+                      TextField(
+                        controller: ConfirmPasswordText,
+                        obscureText: true,
+                        decoration: InputDecoration(
+                          prefixIcon:  Icon(Icons.lock_outline),
+                          hintText: "Confirm Password",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 20),
+                      flag
+                          ?  CircularProgressIndicator()
+                          : SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green[400],
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                          ),
+                          onPressed: signupFunction,
+                          child: Text("SIGN UP",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 10),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => Loginscreen(),
+                            ),
+                          );
+                        },
+                        child: Text("Already have an account? Login",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+loginform
+  
+import 'package:flutter/material.dart';
+import 'package:freshfruitdrop_project/mainfruithome.dart';
+import 'package:freshfruitdrop_project/signinpage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class Loginscreen extends StatefulWidget {
+  const Loginscreen({super.key});
+
+  @override
+  State<Loginscreen> createState() => _LoginscreenState();
+}
+class _LoginscreenState extends State<Loginscreen> {
+  final EmailText = TextEditingController();
+  final PasswordText = TextEditingController();
+  bool flag = false;
+  final supabaseobject = Supabase.instance.client;
+  loginFunction() async {
+    setState(() {
+      flag = true;
+    });
+    try {
+      final result = await supabaseobject.auth.signInWithPassword(
+        email: EmailText.text.trim(),
+        password: PasswordText.text.trim(),
+      );
+
+      if (result.user != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Login Successfully!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => Fruit_Ui(userName: 'Maira',)),
+              (route) => false,
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      setState(() {
+        flag = false;
+      });
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [?Colors.lightGreen[800], ?Colors.lightGreen[300]],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Center(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Card(
+                elevation: 15,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.lock_outline,
+                        size: 80,
+                        color: Colors.green[700],
+                      ),
+                       SizedBox(height: 10),
+                       Text(
+                        "Welcome Back",
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                        ),
+                      ),
+                      SizedBox(height: 20),
+                      TextField(
+                        controller: EmailText,
+                        decoration: InputDecoration(
+                          prefixIcon:  Icon(Icons.email),
+                          hintText: "Enter Email",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 15),
+                      TextField(
+                        controller: PasswordText,
+                        obscureText: true,
+                        decoration: InputDecoration(
+                          prefixIcon: Icon(Icons.lock),
+                          hintText: "Enter Password",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 20),
+                      flag
+                          ?  CircularProgressIndicator()
+                          : SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green[400],
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                          ),
+                          onPressed: loginFunction,
+                          child: Text(
+                            "LOGIN",
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 10),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => Signupscreen(),
+                            ),
+                          );
+                        },
+                        child:Text(
+                          "Don't have an account? Sign Up",
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+mainfruithome
+
+import 'package:flutter/material.dart';
+import 'package:freshfruitdrop_project/fruitcolletion.dart';
+import 'cartpage.dart';
+
+class Fruit_Ui extends StatefulWidget {
+  final String userName;
+
+  const Fruit_Ui({super.key, required this.userName});
+
+  @override
+  State<Fruit_Ui> createState() => _Fruit_UiState();
+}
+class _Fruit_UiState extends State<Fruit_Ui> {
+  FruitCollection FC = FruitCollection();
+  List cartItems = [];
+
+  void AddToCart(var fruit) {
+    setState(() {
+      cartItems.add(fruit);
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: Colors.lightGreen,
+        content: Text("${fruit.fruitName} added to cart"),
+      ),
+    );
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.grey[100],
+      appBar: AppBar(
+        backgroundColor: Colors.lightGreen[400],
+        elevation: 0,
+        title: Text("Fresh Fruit Drop",
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        actions: [
+          Stack(children: [ IconButton(
+            onPressed: () {  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => CartPage(cartItems, userName: "Maira"),
+                    ),
+                  );
+                },
+                icon: Icon(Icons.shopping_cart, color: Colors.white),
+              ),
+              Positioned(
+                right: 6,
+                top: 6,
+                child: Container(
+                  padding: EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    cartItems.length.toString(),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(10),
+        child: GridView.builder(
+          itemCount: FC.fruits.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 0.68,
+          ),
+          itemBuilder: (context, index) {
+            return Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.shade300,
+                    blurRadius: 6,
+                    offset: Offset(2, 3),
+                  )
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  children: [
+                    Image.asset(
+                      FC.fruits[index].fruitImage.toString(),
+                      height: 80,
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      FC.fruits[index].fruitName.toString(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Expanded(
+                      child: Text(
+                        FC.fruits[index].fruitBenefits.toString(),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11),
+                      ),
+                    ),
+                    Text(
+                      "PKR ${FC.fruits[index].pricePerGram}/g",
+                      style: TextStyle(
+                        color: Colors.green,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 35,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.lightGreen,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: EdgeInsets.zero,
+                        ),
+                        onPressed: () {
+                          AddToCart(FC.fruits[index]);
+                        },
+                        child: Text(
+                          "Add to Cart",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    )
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+homescreen
+
+import 'package:flutter/material.dart';
+import 'package:freshfruitdrop_project/loginpage.dart';
+
+class Fruit_home extends StatefulWidget {
+  const Fruit_home({super.key});
+  @override
+  State<Fruit_home> createState() => _Fruit_homeState();
+}
+class _Fruit_homeState extends State<Fruit_home> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.grey[350],
+      body: Center(
+        child: Container(
+          width: 310,
+          height: 660,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.30),
+                blurRadius: 10,
+                spreadRadius: 20,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Image.asset(
+                'images/basket.png',
+                height: 230,
+              ),
+              Text(
+                "Eat Fruits \nEvery Where",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 34,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+              Text(
+                "Make sure you eat fresh \nand seasonal fruits",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  color: Colors.grey[800],
+                ),
+              ),
+              SizedBox(
+                width: 200,
+                height: 55,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (context)=>Loginscreen()));
+                  },
+                  child:Text(
+                    "Get Started",
+                    style: TextStyle(
+                      fontSize: 23,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+ 
+
+fruitclass
+
+class FruitClass {
+
+  String? fruitName;
+  String? fruitImage;
+  String? fruitBenefits;
+  int? pricePerGram;
+
+  FruitClass(
+      String name,
+      String image,
+      String benefits,
+      int price,
+      )
+  {
+    fruitName = name;
+    fruitImage = image;
+    fruitBenefits = benefits;
+    pricePerGram = price;
+  }
+}
+
+fruitcollection
+
+import 'fruitclass.dart';
+
+class FruitCollection {
+  List<FruitClass> fruits = [
+    FruitClass("Apple", "images/apple.png", "Rich in fiber and vitamin C.", 200),
+    FruitClass("Banana", "images/banana.jpeg", "Good source of potassium and energy.", 100),
+    FruitClass("Orange", "images/orange.png", "Boosts immunity with vitamin C.", 250),
+    FruitClass("Mango", "images/mango.jpg", "Contains antioxidants and vitamins.", 400),
+    FruitClass("Blackberry", "images/blackberryy.jpeg", "High in antioxidants and vitamin K.", 500),
+    FruitClass("Avocado", "images/avacado.jpeg", "Healthy fats and good for heart health.", 600),
+    FruitClass("Guava", "images/guava.jpeg", "Excellent source of vitamin C and fiber.", 150),
+    FruitClass("Grapes", "images/grapes.jpeg", "Rich in antioxidants and hydration.", 400),
+    FruitClass("Kiwi", "images/kiwi.jpeg", "Boosts immunity and improves digestion.", 500),
+    FruitClass("Pineapple", "images/pineapple.jpeg", "Contains bromelain and supports digestion.", 400),
+    FruitClass("Pomegranate", "images/pomegrante.jpeg", "Rich in iron and powerful antioxidants.", 600),
+    FruitClass("Strawberry", "images/strawberry.jpeg", "Good for skin and packed with vitamin C.", 250),
+  ];
+}
+
+cartpage
+
+import 'package:flutter/material.dart';
+
+class CartPage extends StatelessWidget {
+final List cartItems;
+final String userName;
+CartPage(this.cartItems, {required this.userName});
+
+  double getTotalBill() {
+    double total = 0;
+    for (var item in cartItems) {
+      total += double.tryParse(item.pricePerGram.toString()) ?? 0;
+    }
+    return total;
+  }
+  @override
+  Widget build(BuildContext context) {
+    double totalBill = getTotalBill();
+    return Scaffold(
+      backgroundColor: Colors.grey[100],
+      appBar: AppBar(
+        backgroundColor: Colors.lightGreen[400],
+        title: Text("My Fruit Cart",
+          style: TextStyle(color: Colors.white),
+        ),
+      ),
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            margin: EdgeInsets.all(10),
+            padding: EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.shade300,
+                  blurRadius: 6,
+                )
+              ],
+            ),
+            child: Text(
+              "👤 User: $userName",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: cartItems.length,
+              itemBuilder: (context, index) {
+                return Card(
+                  margin: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  child: ListTile(
+                    leading: Image.asset(
+                      cartItems[index].fruitImage,
+                      height: 50,
+                      width: 50,
+                      fit: BoxFit.cover,
+                    ),
+                    title: Text(cartItems[index].fruitName),
+                    subtitle: Text(
+                      "PKR ${cartItems[index].pricePerGram}",
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.shade300,
+                  blurRadius: 8,
+                )
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "🧾 Invoice Summary",
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 10),
+                Text("Items: ${cartItems.length}"),
+                SizedBox(height: 5),
+                Text(
+                  "Total Bill: PKR $totalBill",
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green,
+                  ),
+                ),
+                SizedBox(height: 10),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.lightGreen,
+                    minimumSize: Size(double.infinity, 45),
+                  ),
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Order Placed Successfully!"),
+                        backgroundColor: Colors.green,
+                      ),
+                    );
+                  },
+                  child: Text(
+                    "Place Order",
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+} 
+
+ymal file
+
+name: freshfruitdrop_project
+description: "A new Flutter project."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# Both the version and the builder number may be overridden in flutter
+# build by specifying --build-name and --build-number, respectively.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
+# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
+# Read more about iOS versioning at
+# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+# In Windows, build-name is used as the major, minor, and patch parts
+# of the product and file versions while build-number is used as the build suffix.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.4
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+  supabase_flutter: ^2.12.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^6.0.0
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
+
+  # To add assets to your application, add an assets section, like this:
+  assets:
+    - images/
+  #   - images/a_dot_ham.jpeg
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
+  fonts:
+    - family: font1
+      fonts:
+        - asset: fonts/Pacifico-Regular.ttf
+    - family: font2
+      fonts:
+        - asset: fonts/PlaypenSans.ttf
+    - family: font3
+      fonts:
+        - asset: fonts/SpecialElite-Regular.ttf
+    - family: font4
+      fonts:
+        - asset: fonts/Merienda.ttf
+
+  #   - family: Trajan Pro
+  #     fonts:
+  #       - asset: fonts/TrajanPro.ttf
+  #       - asset: fonts/TrajanPro_Bold.ttf
+  #         weight: 700
+  #
+  # For details regarding fonts from package dependencies,
+  # see https://flutter.dev/to/font-from-package
